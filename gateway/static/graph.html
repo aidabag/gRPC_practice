@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Glossary Graph</title>
+  <script type="text/javascript" src="https://unpkg.com/vis-network@9.1.2/dist/vis-network.min.js"></script>
+  <link href="https://unpkg.com/vis-network@9.1.2/dist/dist/vis-network.min.css" rel="stylesheet" type="text/css" />
+  <style>
+    #mynetwork { width: 100%; height: 80vh; border: 1px solid lightgray; }
+    body { font-family: Arial, sans-serif; padding: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Glossary — Semantic Graph</h1>
+  <p>Nodes = terms. Edges = related links. Click a node to see definition.</p>
+  <div id="mynetwork"></div>
+
+<script>
+async function loadGraph() {
+  const r = await fetch('/api/graph');
+  const { nodes, edges } = await r.json();
+
+  const visNodes = new vis.DataSet(nodes.map(n => ({
+    id: n.id,
+    label: n.label,
+    title: n.title
+  })));
+  const visEdges = new vis.DataSet(edges.map(e => ({
+    from: e.from,
+    to: e.to
+  })));
+
+  const container = document.getElementById('mynetwork');
+  const data = { nodes: visNodes, edges: visEdges };
+  const options = {
+    physics: { stabilization: false },
+    edges: { arrows: { to: { enabled: false } } },
+    nodes: { shape: 'dot', size: 16 },
+    interaction: { hover: true }
+  };
+  const network = new vis.Network(container, data, options);
+
+  network.on("click", function (params) {
+    if (params.nodes.length) {
+      const nodeId = params.nodes[0];
+      const node = visNodes.get(nodeId);
+      alert(node.label + ":\n\n" + node.title.replace(/<br>/g, "\n"));
+    }
+  });
+}
+
+loadGraph();
+</script>
+</body>
+</html>

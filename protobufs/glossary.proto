@@ -1,0 +1,33 @@
+syntax = "proto3";
+package glossary;
+
+message Term {
+  string id = 1;
+  string term = 2;
+  string definition = 3;
+  repeated string sources = 4;
+  repeated string related_ids = 5;
+}
+
+message GetTermRequest { string id = 1; }
+message ListTermsRequest { int32 limit = 1; int32 offset = 2; }
+message ListTermsResponse { repeated Term terms = 1; }
+message SearchRequest { string query = 1; int32 max_results = 2; }
+
+message AddTermRequest { Term term = 1; }
+message AddTermResponse { bool ok = 1; string message = 2; }
+
+message UpdateTermRequest { Term term = 1; }
+message UpdateTermResponse { bool ok = 1; string message = 2; }
+
+message DeleteTermRequest { string id = 1; }
+message DeleteTermResponse { bool ok = 1; string message = 2; }
+
+service Glossary {
+  rpc GetTerm(GetTermRequest) returns (Term) {}
+  rpc ListTerms(ListTermsRequest) returns (ListTermsResponse) {}
+  rpc SearchTerms(SearchRequest) returns (ListTermsResponse) {}
+  rpc AddTerm(AddTermRequest) returns (AddTermResponse) {}
+  rpc UpdateTerm(UpdateTermRequest) returns (UpdateTermResponse) {}
+  rpc DeleteTerm(DeleteTermRequest) returns (DeleteTermResponse) {}
+}

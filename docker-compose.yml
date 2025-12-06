@@ -1,0 +1,23 @@
+version: "3.8"
+services:
+  grpc:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.grpc
+    image: glossary_grpc_demo_grpc
+    container_name: glossary_grpc
+    ports:
+      - "50051:50051"
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gateway
+    image: glossary_grpc_demo_gateway
+    container_name: glossary_gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - GRPC_HOST=grpc
+      - GRPC_PORT=50051
+    depends_on:
+      - grpc

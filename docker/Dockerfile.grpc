@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN python -m pip install --upgrade pip
+RUN pip install grpcio grpcio-tools protobuf
+
+# копируем protobufs
+COPY protobufs /app/protobufs
+
+# копируем grpc_server (включая glossary_data.json!)
+COPY grpc_server /app/grpc_server
+
+# генерируем pb-файлы прямо в каталог grpc_server
+RUN python -m grpc_tools.protoc \
+    -I./protobufs \
+    --python_out=./grpc_server \
+    --grpc_python_out=./grpc_server \
+    ./protobufs/glossary.proto
+
+WORKDIR /app/grpc_server
+
+# устанавливаем зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 50051
+
+CMD ["python", "server.py"]
